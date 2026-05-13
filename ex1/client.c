@@ -1,4 +1,5 @@
 #include "l7common.h"
+#include <netinet/in.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -13,6 +14,12 @@ int main(int argc, char **argv) {
 
   if (TEMP_FAILURE_RETRY(bulk_write(socket_fd, buff, length)) < 0)
     ERR("bulk_write");
+  int16_t num;
+  if (TEMP_FAILURE_RETRY(bulk_read(socket_fd, (char *)&num, sizeof(int16_t))) <
+      0)
+    ERR("bulk_read");
+  num = ntohs(num);
+  printf("%d : %d", getpid(), num);
 
   if (TEMP_FAILURE_RETRY(close(socket_fd)) < 0)
     ERR("close");
